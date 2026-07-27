@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run pytest --cov --cov-report=term-missing
+
+  repository-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: reject comments and docstrings
+        run: |
+          tracked_python=$(git ls-files '*.py')
+          if [ -n "$tracked_python" ]; then
+            python3 scripts/check_no_comments.py $tracked_python
+          fi
+      - name: reject attribution strings in tree
+        run: python3 scripts/check_no_attribution.py $(git ls-files)
+      - name: reject attribution strings in history
+        run: python3 scripts/check_no_attribution.py --commit-range HEAD
+      - name: reject forbidden file types in tree
+        run: |
+          forbidden=$(git ls-files | grep -Ei '\.(md|markdown|rst|jpg|jpeg|png|gif|bmp|tif|tiff|webp|mp4|avi|mov|mkv|ipynb|pt|pth|ckpt|safetensors|onnx|npy|npz|env|key|pem)$' || true)
+          if [ -n "$forbidden" ]; then
+            echo "$forbidden"
+            exit 1
+          fi

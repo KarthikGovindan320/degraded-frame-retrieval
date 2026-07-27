@@ -1,0 +1,93 @@
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=512"]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  - repo: local
+    hooks:
+      - id: ruff-lint
+        name: ruff lint
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: no-comments
+        name: reject comments and docstrings in python sources
+        entry: python3 scripts/check_no_comments.py
+        language: system
+        types: [python]
+
+      - id: no-attribution-staged
+        name: reject attribution strings in staged content
+        entry: python3 scripts/check_no_attribution.py
+        language: system
+
+      - id: no-attribution-outgoing-commits
+        name: reject attribution strings in outgoing commits
+        entry: python3 scripts/check_no_attribution.py --commit-range origin/main..HEAD
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: mypy-strict
+        name: mypy strict
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: forbid-markdown
+        name: reject markdown files
+        entry: markdown files may not be committed to this repository
+        language: fail
+        files: '\.(md|markdown|rst)$'
+
+      - id: forbid-imagery
+        name: reject imagery and video
+        entry: imagery may not be committed to this repository
+        language: fail
+        files: '\.(jpg|jpeg|png|gif|bmp|tif|tiff|webp|mp4|avi|mov|mkv)$'
+
+      - id: forbid-notebooks
+        name: reject notebooks
+        entry: notebooks may not be committed to this repository
+        language: fail
+        files: '\.ipynb$'
+
+      - id: forbid-model-weights
+        name: reject model weights and array dumps
+        entry: weights and array dumps may not be committed to this repository
+        language: fail
+        files: '\.(pt|pth|ckpt|safetensors|onnx|npy|npz)$'
+
+      - id: forbid-agent-configuration
+        name: reject agent configuration files
+        entry: agent configuration may not be committed to this repository
+        language: fail
+        files: '(^|/)(\.cursorrules|\.aider.*|CLAUDE\.md)$|^\.(claude|cursor|agent)/'
