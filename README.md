@@ -73,7 +73,7 @@ captions = ["a person in a dark jacket", "an empty corridor"]
 encoding = encoder.encode_images_with_feature_norms(frames)
 similarity = encoding.joint_space_embeddings @ encoder.encode_texts(captions).T
 
-print(similarity)                          # frames x captions
+print(similarity)  # frames x captions
 print(encoding.pre_projection_feature_norms)  # one reliability signal per frame
 ```
 
