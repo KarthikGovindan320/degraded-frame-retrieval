@@ -21,7 +21,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          python-version: "3.12"
+          python-version: "3.11"
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -33,7 +33,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          python-version: "3.12"
+          python-version: "3.11"
       - run: uv sync
       - run: uv run mypy
 
@@ -44,9 +44,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          python-version: "3.12"
+          python-version: "3.11"
       - run: uv sync
-      - run: uv run pytest --cov --cov-report=term-missing
+      - run: uv run pytest -m "not requires_model_weights" --cov --cov-report=term-missing
 
   repository-hygiene:
     runs-on: ubuntu-latest
