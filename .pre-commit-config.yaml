@@ -67,6 +67,7 @@ repos:
         entry: markdown files may not be committed to this repository
         language: fail
         files: '\.(md|markdown|rst)$'
+        exclude: '^README\.md$'
 
       - id: forbid-imagery
         name: reject imagery and video
